@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Product Mockup</title>
+        <link href="style.css" rel="stylesheet">
+        <style>
+            /* Cart UI styles */
+            .cart-toggle {
+                position: fixed;
+                right: 20px;
+                top: 20px;
+                background: #111;
+                color: #fff;
+                border: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                cursor: pointer;
+                z-index: 60;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+
+            .cart-badge {
+                background: #ff4d4f;
+                color: white;
+                border-radius: 999px;
+                padding: 2px 8px;
+                font-weight: 700;
+                font-size: 12px;
+            }
+
+            .cart-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.35);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 200ms ease;
+                z-index: 50;
+            }
+
+            .cart-panel {
+                position: fixed;
+                right: 0;
+                top: 0;
+                height: 100vh;
+                width: 360px;
+                max-width: 95vw;
+                background: #fff;
+                box-shadow: -8px 0 24px rgba(0,0,0,0.12);
+                transform: translateX(110%);
+                transition: transform 260ms cubic-bezier(.2,.9,.2,1);
+                z-index: 55;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px;
+            }
+
+            body.cart-open .cart-overlay {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            body.cart-open .cart-panel {
+                transform: translateX(0);
+            }
+
+            .cart-header { display:flex; align-items:center; justify-content:space-between; }
+            .cart-items { overflow:auto; flex:1; display:flex; flex-direction:column; gap:10px; padding-right:6px; }
+            .cart-item { display:flex; gap:10px; align-items:center; }
+            .cart-item img{ width:56px; height:56px; object-fit:cover; border-radius:6px; }
+            .cart-item .meta { flex:1; }
+            .cart-item .qty { font-weight:600; }
+            .cart-actions { display:flex; gap:8px; justify-content:space-between; }
+            .rating .stars svg { width:16px; height:16px; vertical-align:middle; margin-right:4px; }
+        </style>
+    </head>
+    <body>
+        <div id="products" aria-live="polite"></div>
+
+        <button class="cart-toggle" id="cart-toggle" aria-expanded="false" aria-controls="cart-panel">
+            Cart <span class="cart-badge" id="cart-count">0</span>
+        </button>
+
+        <div class="cart-overlay" id="cart-overlay" tabindex="-1"></div>
+
+        <aside class="cart-panel" id="cart-panel" role="dialog" aria-label="Shopping cart">
+            <div class="cart-header">
+                <strong>Your Cart</strong>
+                <button id="cart-close" aria-label="Close cart">✕</button>
+            </div>
+
+            <div class="cart-items" id="cart-items">
+            </div>
+
+            <div class="cart-actions">
+                <div>
+                    <small id="cart-total-count">0 items</small>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button id="cart-clear">Clear</button>
+                    <button id="cart-checkout">Checkout</button>
+                </div>
+            </div>
+        </aside>
+
+        <script src="index.js"></script>
+    </body>
+</html>
