@@ -6,17 +6,19 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-/**
- * Create a DOM node containing 5 star SVGs with support for half stars.
- * rating: number 0..5 (can be fractional). Rounds to nearest 0.5.
- * Returns an element containing the stars (with aria-hidden) and a numeric label can be added separately.
- */
+function formatPrice(amount) {
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(Number(amount) || 0);
+  } catch (e) {
+    return `$${(Number(amount) || 0).toFixed(2)}`;
+  }
+}
+
 function renderStars(rating) {
   const container = document.createElement('span');
   container.className = 'stars';
   container.setAttribute('aria-hidden', 'true');
 
-  // round to nearest 0.5
   const r = clamp(Math.round((Number(rating) || 0) * 2) / 2, 0, 5);
 
   for (let i = 1; i <= 5; i++) {
@@ -32,16 +34,13 @@ function renderStars(rating) {
 
     const pos = i - 1;
     if (r >= i) {
-      // full
       path.setAttribute('fill', 'currentColor');
     } else if (r >= pos + 0.5) {
-      // half: create a clipped group
       const gid = `half-${Math.random().toString(36).slice(2,8)}`;
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       const left = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       left.setAttribute('d', path.getAttribute('d'));
       left.setAttribute('fill', 'currentColor');
-      // clip the right half using a rect mask
       const clipId = `clip-${gid}`;
       const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
       const clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -58,7 +57,6 @@ function renderStars(rating) {
       left.setAttribute('clip-path', `url(#${clipId})`);
       g.appendChild(left);
 
-      // outline path on top
       const outline = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       outline.setAttribute('d', path.getAttribute('d'));
       outline.setAttribute('fill', 'none');
@@ -70,7 +68,6 @@ function renderStars(rating) {
       container.appendChild(star);
       continue;
     } else {
-      // empty — leave fill none
     }
 
     star.appendChild(path);
@@ -134,6 +131,12 @@ function createProductCard(item) {
   titleEl.className = 'product-title';
   titleEl.textContent = title;
 
+  const priceEl = document.createElement('div');
+  priceEl.className = 'product-price';
+  const rawPrice = item.price ?? item.cost ?? item.amount ?? null;
+  priceEl.textContent = rawPrice != null ? formatPrice(rawPrice) : 'Price unavailable';
+
+
   const ratingEl = document.createElement('div');
   ratingEl.className = 'rating';
   const starsNode = renderStars(rating);
@@ -146,6 +149,7 @@ function createProductCard(item) {
 
   card.appendChild(imageEl);
   card.appendChild(titleEl);
+  card.appendChild(priceEl);
   card.appendChild(ratingEl);
 
   // Add to cart button
@@ -161,8 +165,9 @@ function createProductCard(item) {
   return card;
 }
 
-// --- Cart implementation ---
 const CART_KEY = 'mockup_cart_v1';
+// expose for other pages/scripts to reuse
+try { window.CART_KEY = CART_KEY; } catch (e) {}
 
 function normalizeItemForCart(item) {
   return {
@@ -192,6 +197,8 @@ const Cart = (function () {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(state));
       renderCartCount();
+      // also update header badge if present on the page
+      try { if (window.headerUpdateCartCount) window.headerUpdateCartCount(); } catch (e) {}
     } catch (e) {
       console.warn('Failed to save cart', e);
     }
@@ -210,7 +217,6 @@ const Cart = (function () {
     }
     save();
     renderCartItems();
-    // open cart when item added
     openCart();
   }
 
@@ -304,7 +310,6 @@ function closeCart() {
   if (toggle) toggle.setAttribute('aria-expanded', 'false');
 }
 
-// wire up cart controls
 function initCartControls() {
   const toggle = document.getElementById('cart-toggle');
   const overlay = document.getElementById('cart-overlay');
@@ -322,7 +327,6 @@ function initCartControls() {
   if (checkoutBtn) checkoutBtn.addEventListener('click', () => { alert('Checkout is a demo — no real payments.'); });
 }
 
-// Kick off cart render on load
 document.addEventListener('DOMContentLoaded', () => {
   renderCartItems();
   initCartControls();
@@ -364,5 +368,4 @@ async function fetchAndRenderProducts() {
   }
 }
 
-// Run on load
 fetchAndRenderProducts();
